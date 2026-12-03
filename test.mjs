@@ -1,13 +1,18 @@
-import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const out = mkdtempSync(join(tmpdir(), "emoji-"));
-execFileSync("node", ["main.ts"], { env: { ...process.env, MAKEFUN_OUTPUT_DIR: out } });
-const got = readFileSync(join(out, "entry.txt"), "utf8");
-const want = readFileSync("entry.txt", "utf8");
-if (got !== want) throw new Error(`mismatch: ${JSON.stringify(got)} vs ${JSON.stringify(want)}`);
-const line = got.trim();
-if (!line || line.length > 280 || line.includes("\n")) throw new Error("bad entry");
-console.log("ok", line);
+const result = spawnSync(process.execPath, ["main.ts"], {
+  cwd: new URL(".", import.meta.url),
+  env: { ...process.env, MAKEFUN_OUTPUT_DIR: out },
+  encoding: "utf8",
+});
+assert.equal(result.status, 0, result.stderr);
+const written = readFileSync(join(out, "entry.txt"), "utf8");
+const entry = readFileSync(new URL("./entry.txt", import.meta.url), "utf8");
+assert.equal(written, entry);
+assert.equal([...written.trim()].length, 1);
+console.log("ok", written.trim());

@@ -1,1 +1,1 @@
-{"name":"one-emoji-wallet","private":true,"type":"module"}
+{"name":"one-emoji-wallet","private":true,"scripts":{"test":"node test.mjs"},"type":"module","version":"1.0.0"}
